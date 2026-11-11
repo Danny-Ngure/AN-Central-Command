@@ -1,5 +1,7 @@
 'use client';
 
+import { normalisePhoneKE, toWhatsAppDigits } from '@/lib/phone';
+
 // Phone-action buttons: Call · SMS · WhatsApp.
 //
 // Today:
@@ -20,11 +22,19 @@ interface Props {
 }
 
 export function PhoneActions({ phone, size = 'md', defaultMessage }: Props) {
-  if (!phone) {
-    return <span className="text-xs text-brand-textMuted italic">No phone</span>;
+  // normalisePhoneKE accepts 07…, +254…, 254… and bare 7… and returns strict E.164.
+  // It returns null for the non-numeric service logins (ADMIN001, VIEWFLAMES, …),
+  // which must never render as a callable link.
+  const tel = normalisePhoneKE(phone);
+  if (!tel) {
+    return (
+      <span className="text-xs text-brand-textMuted italic" title={phone ? `Not a valid Kenyan mobile: ${phone}` : undefined}>
+        {phone ? 'No valid phone' : 'No phone'}
+      </span>
+    );
   }
-  const tel = phone.startsWith('+') ? phone : `+${phone}`;
-  const digits = tel.replace(/[^\d]/g, '');
+  // wa.me needs international digits with NO '+' and NO leading zero.
+  const digits = toWhatsAppDigits(phone)!;
   const msg = defaultMessage ?? '';
   const btnBase =
     size === 'sm'
