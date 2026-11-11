@@ -49,6 +49,23 @@ const SITE_TAB_DEF: Array<{ key: SiteTabKey; label: string; types: string[] }> =
   { key: 'other',    label: 'Other',                                types: ['matatu_stage', 'market', 'shopping_center', 'health_facility', 'government_office', 'other'] },
 ];
 
+/**
+ * A visit is "awaiting assessment" when someone confirmed the site was visited but
+ * the judgement fields are still empty — we know it happened, not how it went.
+ *
+ * This is the common case for coordinator ground-mapping records: a site gets ticked
+ * as visited during a survey sweep, with no reception, temperature or revisit call.
+ * Until this badge existed those rows looked identical to fully assessed ones in the
+ * UI, so nobody could tell which visits still needed a debrief.
+ *
+ * Temperature counts here too: a visit recorded from a source that carried no
+ * reception cue (e.g. a one-line social post) still needs a real field read.
+ */
+function needsAssessment(site: any): boolean {
+  if (!site.visited) return false;
+  return !site.visitResponse || !site.visitTemperature || !site.visitRecommendation;
+}
+
 // Within the Schools tab, sites are sub-grouped Public / Private / Tertiary.
 const PUBLIC_SCHOOL_TYPES = new Set(['school_public', 'school_primary', 'school_secondary']);
 const TERTIARY_SCHOOL_TYPES = new Set(['school_tertiary']);
@@ -972,6 +989,9 @@ function ItineraryTab({ ward, sites }: { ward: any; sites: any[] }) {
     if (r && r in recoCounts) recoCounts[r]++; else recoCounts.unknown++;
   }
 
+  // Visits confirmed as done but never debriefed — the coordinator worklist.
+  const awaiting = completed.filter(needsAssessment);
+
   function fmt(d: Date) {
     return d.toLocaleDateString('en-KE', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
   }
@@ -1031,6 +1051,42 @@ function ItineraryTab({ ward, sites }: { ward: any; sites: any[] }) {
           </div>
         )}
       </section>
+
+      {/* AWAITING ASSESSMENT — visits logged but never debriefed */}
+      {awaiting.length > 0 && (
+        <section className="rounded-xl border border-sky-500/50 bg-sky-500/10 p-4 space-y-2">
+          <div className="flex items-center gap-2 text-sky-300">
+            <span className="text-lg">📝</span>
+            <span className="text-xs font-bold uppercase tracking-wider">
+              {awaiting.length} visit{awaiting.length === 1 ? '' : 's'} awaiting assessment
+            </span>
+          </div>
+          <p className="text-xs text-brand-textBody">
+            These sites are confirmed visited, but nobody has recorded how the visit went —
+            no welcome temperature, response or revisit call. Open a site and use
+            &ldquo;Log a completed visit&rdquo; to fill in the debrief.
+          </p>
+          <div className="space-y-1.5 pt-1">
+            {awaiting.slice(0, 8).map((a) => (
+              <Link
+                key={a.id}
+                href={`/wards/${ward.id}?tab=sites&siteTab=${tabKeyForType(a.type)}`}
+                className="flex items-baseline justify-between gap-2 rounded-lg border border-brand-border bg-brand-cardBg px-3 py-2 hover:border-sky-400 transition"
+              >
+                <span className="text-sm font-semibold text-brand-textActive">{a.name}</span>
+                <span className="text-[10px] text-brand-textMuted shrink-0">
+                  {a.areaName ? `📍 ${a.areaName} · ` : ''}{fmt(a._at)}
+                </span>
+              </Link>
+            ))}
+            {awaiting.length > 8 && (
+              <div className="text-[10px] text-brand-textMuted italic pt-0.5">
+                + {awaiting.length - 8} more in this ward
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* TEMPERATURE / RECOMMENDATION SUMMARY */}
       {completed.length > 0 && (
@@ -1126,6 +1182,7 @@ function CompletedRow({ ward, site, when }: { ward: any; site: any; when: string
         <div className="flex items-center gap-1.5">
           {temp && <TempBadge temp={temp} />}
           {reco && <RecoBadge reco={reco} />}
+          {needsAssessment(site) && <NeedsAssessmentBadge />}
           <div className="text-xs font-bold text-emerald-300">{when}</div>
         </div>
       </div>
@@ -1325,7 +1382,14 @@ function SiteCard({ site }: { site: any }) {
             {temp && <TempBadge temp={temp} />}
             {reco && <RecoBadge reco={reco} />}
             {eff && <EffortBadge eff={eff} />}
+            {needsAssessment(site) && <NeedsAssessmentBadge />}
           </div>
+          {needsAssessment(site) && (
+            <div className="rounded-md border border-sky-500/40 bg-sky-500/10 px-2.5 py-2 text-[11px] text-sky-200">
+              This visit has no debrief yet. Use <span className="font-semibold">&ldquo;Log a completed visit&rdquo;</span> below
+              to record how it went — welcome temperature, response received and whether to revisit.
+            </div>
+          )}
           {notePreview && (
             <FieldBlock label="Nature of interaction" body={notePreview} />
           )}
@@ -1567,6 +1631,17 @@ function RecoBadge({ reco }: { reco: 'high_priority' | 'normal' | 'low_priority'
     low_priority:  { txt: 'Low',        cls: 'bg-brand-textMuted/20 text-brand-textMuted border-brand-textMuted/40' },
   }[reco];
   return <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border ${map.cls}`}>{map.txt}</span>;
+}
+/** Shown on a visited site whose debrief fields are still empty — see needsAssessment(). */
+function NeedsAssessmentBadge() {
+  return (
+    <span
+      title="Confirmed visited, but no welcome temperature / response / revisit call recorded yet."
+      className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border bg-sky-500/20 text-sky-300 border-sky-500/40"
+    >
+      📝 Needs assessment
+    </span>
+  );
 }
 function EffortBadge({ eff }: { eff: 'intensify' | 'maintain' | 'reduce' }) {
   const map = {
