@@ -17,6 +17,7 @@ import { ConstituencyMap } from '@/components/map/constituency-map';
 import { KpiTile, KpiIcons } from '@/components/kpi-tile';
 import { CoverageDonut } from '@/components/coverage-donut';
 import { PhoneActions } from '@/components/phone-actions';
+import { buildMeetingReminder, formatMeetingWhen } from '@/lib/datetime';
 
 // Home — the single-pane summary. Pulls live data from every other page so
 // nobody needs to leave home for the day-to-day numbers:
@@ -475,7 +476,7 @@ export default async function DashboardPage() {
             <ul className="space-y-2">
               {summary.upcomingMeetings.map((m) => {
                 const invitees = summary.inviteesByMeeting[m.id] ?? [];
-                const whenStr = new Date(m.scheduledAt).toLocaleString('en-KE', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const whenStr = formatMeetingWhen(m.scheduledAt);
                 return (
                   <li key={m.id} className="rounded-lg border border-brand-border bg-brand-cardBgHeavy px-3 py-2">
                     <Link href={`/meetings#${m.id}`} className="flex items-center justify-between gap-3 group">
@@ -500,7 +501,12 @@ export default async function DashboardPage() {
                               <PhoneActions
                                 phone={p.phone}
                                 size="sm"
-                                defaultMessage={`Hi ${p.fullName.split(' ')[0]}, reminder for "${m.title}" on ${whenStr}${m.location ? ` at ${m.location}` : ''}. Asante!`}
+                                defaultMessage={buildMeetingReminder({
+                                  firstName: p.fullName.split(' ')[0],
+                                  title: m.title,
+                                  scheduledAt: m.scheduledAt,
+                                  location: m.location,
+                                })}
                               />
                             </div>
                           ))}

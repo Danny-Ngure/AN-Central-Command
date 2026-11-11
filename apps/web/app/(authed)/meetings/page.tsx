@@ -10,6 +10,7 @@ import {
 import { getServerAuthOrRedirect } from '@/lib/server-auth';
 import { withRlsTx } from '@/lib/api';
 import { PhoneActions } from '@/components/phone-actions';
+import { buildMeetingReminder, formatMeetingDateLong, formatTime12 } from '@/lib/datetime';
 
 // /meetings — the central scheduling hub.
 //
@@ -478,7 +479,7 @@ function CalendarView({
   // Group entries by day
   const byDay = new Map<string, any[]>();
   entries.forEach((e) => {
-    const dayKey = new Date(e.scheduledAt).toLocaleDateString('en-KE', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    const dayKey = formatMeetingDateLong(e.scheduledAt);
     (byDay.get(dayKey) ?? byDay.set(dayKey, []).get(dayKey))!.push(e);
   });
   const days = Array.from(byDay.entries());
@@ -552,7 +553,7 @@ function CalendarView({
 function MeetingCard({ meeting: m, peopleMap }: { meeting: any; peopleMap: Map<string, any> }) {
   const invitees = (m.inviteeIds as string[]).map((id) => peopleMap.get(id)).filter(Boolean);
   const owner = peopleMap.get(m.ownerId);
-  const time = new Date(m.scheduledAt).toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
+  const time = formatTime12(m.scheduledAt);
 
   return (
     <div id={m.id} className="relative overflow-hidden rounded-xl border border-brand-border bg-brand-cardBg p-4">
@@ -592,7 +593,12 @@ function MeetingCard({ meeting: m, peopleMap }: { meeting: any; peopleMap: Map<s
                 <PhoneActions
                   phone={p.phone}
                   size="sm"
-                  defaultMessage={`Hi ${p.fullName.split(' ')[0]}, this is a reminder for "${m.title}" on ${new Date(m.scheduledAt).toLocaleString('en-KE')}${m.location ? ` at ${m.location}` : ''}. Thanks!`}
+                  defaultMessage={buildMeetingReminder({
+                    firstName: p.fullName.split(' ')[0],
+                    title: m.title,
+                    scheduledAt: m.scheduledAt,
+                    location: m.location,
+                  })}
                 />
               </div>
             ))}
@@ -604,7 +610,7 @@ function MeetingCard({ meeting: m, peopleMap }: { meeting: any; peopleMap: Map<s
 }
 
 function ActivityCard({ activity: a }: { activity: any }) {
-  const time = new Date(a.scheduledAt).toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
+  const time = formatTime12(a.scheduledAt);
   return (
     <div className="relative overflow-hidden rounded-xl border border-brand-border bg-brand-cardBg p-4">
       <div className="absolute inset-x-0 top-0 h-0.5 bg-brand-skyBlue" />
