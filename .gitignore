@@ -64,6 +64,8 @@ tools/data/*.json
 tools/data/*.geojson
 tools/data/*.zip
 tools/data/*.sql
+# CSV exports here hold personal data (beneficiary / voter extracts). Never commit.
+tools/data/*.csv
 
 # ngrok tunnel policy (contains basic-auth credentials)
 ngrok-policy.yml

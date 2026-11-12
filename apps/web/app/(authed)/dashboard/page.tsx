@@ -344,6 +344,7 @@ export default async function DashboardPage() {
             <HeroChip href="/voters">Search voters</HeroChip>
             <HeroChip href="/wards">Browse wards</HeroChip>
             <HeroChip href="/meetings?view=unvisited">Find unvisited sites</HeroChip>
+            <HeroChip href="/beneficiaries">Beneficiaries</HeroChip>
             <HeroChip href="/analytics">Analytics & polls</HeroChip>
           </div>
         </div>
