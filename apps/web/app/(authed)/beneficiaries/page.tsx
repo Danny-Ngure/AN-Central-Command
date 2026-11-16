@@ -13,13 +13,16 @@ export const dynamic = 'force-dynamic';
 // the RLS policies in migration 0015: ward-scoped staff see their own ward only,
 // leadership and oversight see everything.
 
+// Keep in step with the `programme` values written by the loader. A programme
+// with rows but no tile here is unreachable from the UI — which is how the
+// Alfayo Flames awards were briefly invisible behind an empty "Church" tile.
 const PROGRAMMES: Array<{ key: string; label: string; blurb: string }> = [
   { key: 'all', label: 'All programmes', blurb: 'Every recorded award' },
   { key: 'bursary', label: 'Bursaries', blurb: 'School & college bursary awards' },
   { key: 'kicodep_bursary', label: 'KICODEP', blurb: 'May 2026 KICODEP event' },
   { key: 'iyf_training', label: 'IYF training', blurb: 'Vocational cohorts' },
   { key: 'bodaboda_bursary', label: 'Boda boda', blurb: 'Rider bursary scheme' },
-  { key: 'church_bursary', label: 'Church', blurb: 'Church-channelled awards' },
+  { key: 'alfayo_flames', label: 'Alfayo Flames', blurb: 'Scholarship remittances' },
 ];
 
 const PAGE_SIZE = 50;
