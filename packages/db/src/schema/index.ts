@@ -27,3 +27,4 @@ export * from './election';
 export * from './voters';
 export * from './flames';
 export * from './beneficiaries';
+export * from './community-events';

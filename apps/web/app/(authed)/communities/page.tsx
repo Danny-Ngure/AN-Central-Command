@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { and, count, desc, ilike, isNull, or, sql } from 'drizzle-orm';
-import { beneficiaries } from '@an/db';
+import { and, count, desc, eq, ilike, isNull, or, sql } from 'drizzle-orm';
+import { beneficiaries, communityEventAttendees, communityEvents } from '@an/db';
 import { getServerAuthOrRedirect } from '@/lib/server-auth';
 import { withRlsTx } from '@/lib/api';
 
@@ -39,6 +39,42 @@ function canonical(heading: string): { name: string; note?: string } | null {
 
 export default async function CommunitiesPage() {
   const claims = await getServerAuthOrRedirect();
+
+  // Recorded engagements — the meetings actually held with each community.
+  //
+  // Attendee counts come from a SEPARATE GROUP BY merged in JS, not a correlated
+  // subquery. A nested `sql<number>`(SELECT count(*) … ${table.col} …)`` used as a
+  // column projection silently returns 0 here rather than erroring — it rendered
+  // "0 attendees recorded" against an event holding 236. See CLAUDE.md,
+  // "Drizzle quirk — avoid correlated subqueries".
+  const { events, attendeeCounts } = await withRlsTx(claims, async (tx) => {
+    const events = await tx
+      .select({
+        id: communityEvents.id,
+        community: communityEvents.community,
+        title: communityEvents.title,
+        heldOn: communityEvents.heldOn,
+        location: communityEvents.location,
+      })
+      .from(communityEvents)
+      .where(isNull(communityEvents.deletedAt))
+      .orderBy(desc(communityEvents.heldOn));
+
+    const attendeeCounts = await tx
+      .select({ eventId: communityEventAttendees.eventId, n: count() })
+      .from(communityEventAttendees)
+      .groupBy(communityEventAttendees.eventId);
+
+    return { events, attendeeCounts };
+  });
+
+  const countByEvent = new Map(attendeeCounts.map((r) => [r.eventId, Number(r.n)]));
+
+  const eventsByCommunity = new Map<string, typeof events>();
+  for (const e of events) {
+    const k = e.community.toLowerCase();
+    eventsByCommunity.set(k, [...(eventsByCommunity.get(k) ?? []), e]);
+  }
 
   const rows = await withRlsTx(claims, async (tx) =>
     tx
@@ -90,17 +126,53 @@ export default async function CommunitiesPage() {
         </p>
       </div>
 
-      <div className="rounded-xl border border-brand-skyBlue/40 bg-brand-skyBlue/10 p-4">
-        <div className="text-xs font-bold uppercase tracking-wider text-brand-skyBlue mb-1">
-          Awaiting meeting records
+      {/* RECORDED ENGAGEMENTS */}
+      {events.length > 0 ? (
+        <section className="space-y-2">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-brand-textActive">
+            ✓ Recorded engagements ({events.length})
+          </h2>
+          {events.map((e) => (
+            <div
+              key={e.id}
+              className="rounded-xl border border-brand-border border-l-4 border-l-emerald-500 bg-brand-cardBg p-4"
+            >
+              <div className="flex items-baseline justify-between gap-3 flex-wrap">
+                <div>
+                  <div className="text-base font-bold text-brand-textActive">{e.community}</div>
+                  <div className="text-xs text-brand-textMuted">
+                    {e.title}
+                    {e.location ? ` · ${e.location}` : ''}
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-xs font-bold text-emerald-300">
+                    {new Date(`${e.heldOn}T00:00:00`).toLocaleDateString('en-GB', {
+                      weekday: 'long',
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                    })}
+                  </div>
+                  <div className="text-[11px] text-brand-textMuted">
+                    {(countByEvent.get(e.id) ?? 0).toLocaleString()} attendees recorded
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </section>
+      ) : (
+        <div className="rounded-xl border border-brand-skyBlue/40 bg-brand-skyBlue/10 p-4">
+          <div className="text-xs font-bold uppercase tracking-wider text-brand-skyBlue mb-1">
+            Awaiting meeting records
+          </div>
+          <p className="text-xs text-brand-textBody">
+            These communities are derived from the group each bursary was awarded under. Meeting
+            records are not held yet; once supplied they attach here.
+          </p>
         </div>
-        <p className="text-xs text-brand-textBody">
-          These communities are derived from the group each bursary was awarded under — they are
-          who the campaign has actually supported. Meeting records (date met, who attended, what was
-          agreed) are not held yet; once supplied they attach here, the same way site visits attach
-          to a ward.
-        </p>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         {communities.map((c) => (
