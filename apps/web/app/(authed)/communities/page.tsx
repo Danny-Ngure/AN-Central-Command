@@ -133,9 +133,10 @@ export default async function CommunitiesPage() {
             ✓ Recorded engagements ({events.length})
           </h2>
           {events.map((e) => (
-            <div
+            <Link
               key={e.id}
-              className="rounded-xl border border-brand-border border-l-4 border-l-emerald-500 bg-brand-cardBg p-4"
+              href={`/communities/${encodeURIComponent(e.community)}`}
+              className="block rounded-xl border border-brand-border border-l-4 border-l-emerald-500 bg-brand-cardBg p-4 hover:border-brand-orangeBright transition"
             >
               <div className="flex items-baseline justify-between gap-3 flex-wrap">
                 <div>
@@ -159,7 +160,7 @@ export default async function CommunitiesPage() {
                   </div>
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </section>
       ) : (
