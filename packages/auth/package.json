@@ -18,6 +18,7 @@
     "deprovision:roster": "tsx src/dev/deprovision-roster-logins.ts",
     "reset:passwords": "tsx src/dev/reset-passwords-to-id.ts",
     "reset:all": "tsx src/dev/reset-all-to-password.ts",
+    "restore:passwords": "tsx src/dev/restore-passwords-from-vault.ts",
     "unlock": "tsx src/dev/unlock-account.ts"
   },
   "dependencies": {

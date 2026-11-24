@@ -2,7 +2,7 @@
 import './env-bootstrap';
 
 import { authCredentials, db, people } from '@an/db';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { hashPassword } from '../passwords';
 
 // FORCE-RESET every ACTIVE person's password to ONE shared, known dev password so
@@ -25,6 +25,12 @@ async function main() {
   if (password.length < 12) {
     console.error('Provide a password of at least 12 characters: reset:all -- "<password>"');
     process.exit(1);
+  }
+
+  // Needed to refresh the encrypted recovery copy alongside each new hash.
+  const pgcryptoKey = (process.env.PGCRYPTO_KEY ?? '').trim();
+  if (!pgcryptoKey) {
+    console.warn('PGCRYPTO_KEY is not set — /admin/credentials will go stale for every account reset here.');
   }
 
   const activePeople = await db
@@ -66,6 +72,24 @@ async function main() {
       });
       inserted += 1;
     }
+
+    // Keep the super-admin recovery vault in step with the hash we just wrote.
+    //
+    // Omitting this is what broke /admin/credentials after the 11 Nov bulk reset:
+    // password_hash changed while password_recovery_enc kept the pre-reset value,
+    // so the page showed 47 passwords that no longer logged anyone in — and the
+    // Super Admin trusted it. The vault is only useful if it is written on EVERY
+    // path that sets a password (see db/extras/08_password_recovery.sql).
+    if (!pgcryptoKey) {
+      console.warn(`  ! ${p.fullName} — PGCRYPTO_KEY unset, recovery vault NOT updated`);
+    } else {
+      await db.execute(sql`
+        UPDATE auth_credentials
+        SET password_recovery_enc = pgp_sym_encrypt(${password}, ${pgcryptoKey})
+        WHERE person_id = ${p.id}
+      `);
+    }
+
     console.log(`  ✓ ${p.fullName} (${p.role}) — ${p.phone}`);
   }
 
