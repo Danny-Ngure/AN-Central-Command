@@ -89,6 +89,7 @@ const TEAM_LINKS: SubLink[] = [
   { href: '/team?group=wards', label: 'All Wards' },
   { href: '/team?group=warembo', label: 'Warembo' },
   { href: '/team?group=flames', label: 'Alfayo Flames' },
+  { href: '/communities', label: 'Communities' },
 ];
 
 const IMPORT_LINKS: SubLink[] = [
