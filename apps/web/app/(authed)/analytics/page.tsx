@@ -15,6 +15,12 @@ import {
   type HistoricalCandidate,
 } from '@/data/elections-history';
 import { CURRENT_POLLS, computePollAverage } from '@/data/current-polls';
+import {
+  CAMPAIGN_NEWS,
+  PARTY_STANDING_AVAILABLE,
+  PARTY_STANDING_NOTE,
+  type NewsKind,
+} from '@/data/campaign-news';
 
 // /analytics?tab=pollings|history|2013|2017|2022|analysis
 //
@@ -138,12 +144,83 @@ export default async function AnalyticsPage({ searchParams }: PageProps) {
 
 // ─── TAB: Pollings ─────────────────────────────────────────────────────────────
 
+const NEWS_STYLE: Record<NewsKind, { label: string; cls: string }> = {
+  award:          { label: '🏆 Award',          cls: 'border-l-amber-400' },
+  media:          { label: '📰 Media',          cls: 'border-l-brand-skyBlue' },
+  recognition:    { label: '⭐ Recognition',    cls: 'border-l-emerald-500' },
+  acknowledgement:{ label: '🙏 Acknowledgement', cls: 'border-l-brand-orangeBright' },
+};
+
+function CurrentNews() {
+  const items = [...CAMPAIGN_NEWS].sort((a, b) => (a.date < b.date ? 1 : -1));
+  const fmt = (d: string) =>
+    new Date(`${d}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  return (
+    <section className="space-y-2">
+      <h2 className="text-xs font-bold uppercase tracking-wider text-brand-textActive">
+        Current news &amp; recognition ({items.length})
+      </h2>
+
+      {items.map((n) => {
+        const style = NEWS_STYLE[n.kind];
+        return (
+          <div
+            key={`${n.date}-${n.title}`}
+            className={`rounded-xl border border-brand-border border-l-4 ${style.cls} bg-brand-cardBg p-4 space-y-1.5`}
+          >
+            <div className="flex items-baseline justify-between gap-3 flex-wrap">
+              <div className="min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-textMuted">
+                  {style.label}
+                </span>
+                <div className="text-sm font-bold text-brand-textActive">{n.title}</div>
+                {(n.by || n.venue) && (
+                  <div className="text-[11px] text-brand-orangeBright font-semibold">
+                    {[n.by, n.venue].filter(Boolean).join(' · ')}
+                  </div>
+                )}
+              </div>
+              <div className="text-xs font-bold text-emerald-300 shrink-0">{fmt(n.date)}</div>
+            </div>
+
+            <p className="text-xs text-brand-textBody leading-snug">{n.summary}</p>
+
+            {n.caveats?.map((c) => (
+              <div
+                key={c}
+                className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-2 text-[11px] text-amber-200"
+              >
+                ⚠ {c}
+              </div>
+            ))}
+
+            <div className="text-[10px] text-brand-textMuted italic">Source: {n.source}</div>
+          </div>
+        );
+      })}
+
+      {/* A stated gap beats a blank panel someone fills in from memory. */}
+      {!PARTY_STANDING_AVAILABLE && (
+        <div className="rounded-xl border border-brand-skyBlue/40 bg-brand-skyBlue/10 p-4">
+          <div className="text-xs font-bold uppercase tracking-wider text-brand-skyBlue mb-1">
+            Party standing — not held
+          </div>
+          <p className="text-xs text-brand-textBody">{PARTY_STANDING_NOTE}</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function TabPollings() {
   const pollAvg = computePollAverage();
   const leadAvg = pollAvg[0];
   const runnerUpAvg = pollAvg[1];
   return (
     <div className="space-y-5">
+      <CurrentNews />
+
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         {CURRENT_POLLS.map((p) => (
           <PollCard key={p.source} poll={p} />
