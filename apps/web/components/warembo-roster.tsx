@@ -57,7 +57,10 @@ export function WaremboRoster({ groups }: { groups: Group[] }) {
               const intl = toIntlPhone(m.phone);
               const open = () => setSelected({ ...m, ward: grp.ward.replace(/ Ward$/, '') });
               return (
-                <div key={m.id || `${m.name}-${i}`} className="rounded-lg border border-pink-300/20 bg-brand-cardBg/50 px-3 py-2">
+                // Index-keyed: two members of the roster were written down
+                // with the same National ID (36647308), so keying on m.id made
+                // React treat them as one row and drop the other.
+                <div key={`${grp.ward}-${i}`} className="rounded-lg border border-pink-300/20 bg-brand-cardBg/50 px-3 py-2">
                   <div className="flex items-center justify-between gap-2">
                     <button
                       type="button"

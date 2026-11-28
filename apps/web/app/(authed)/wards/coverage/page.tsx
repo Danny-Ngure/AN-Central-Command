@@ -6,7 +6,7 @@ import { GroupedBarChart } from '@/components/charts/grouped-bar';
 import { Pie } from '@/components/charts/pie';
 import { NYALI_POLLING_STREAMS } from '@/data/nyali-polling-streams';
 import { FLAMES_ROSTER } from '@/data/alfayo-flames';
-import { WAREMBO_ROSTER } from '@/app/(authed)/team/page';
+import { WAREMBO_ROSTER } from '@/data/warembo-roster';
 
 // /wards/coverage — Constituency Coverage: a full, graph-driven summary of every ward —
 // sites (mosques / churches / boda stages / schools) and how many we've visited, polling
