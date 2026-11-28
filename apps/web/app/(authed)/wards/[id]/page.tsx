@@ -293,7 +293,7 @@ export default async function WardDetail({ params, searchParams }: PageProps) {
       <header className="space-y-1">
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
           <div className="flex items-baseline gap-3">
-            <h1 className="text-3xl font-extrabold text-brand-textActive">{ward.name}</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-textActive">{ward.name}</h1>
             <span className="text-sm text-brand-textMuted">Nyali Constituency</span>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
@@ -1237,17 +1237,23 @@ function CoordinatorCard({
             {initials}
           </div>
         )}
+        {/* Name gets the full width on a phone; the call buttons sit under it.
+            Side by side they left too little room and the ward leads read
+            "Nafisa …" / "Umi Nj…" - no use for someone trying to ring them. */}
         <div className="flex-1 min-w-0">
-          <div className="text-sm font-bold text-brand-textActive truncate">{person.fullName}</div>
+          <div className="text-sm font-bold text-brand-textActive break-words sm:truncate">{person.fullName}</div>
           <div className="text-[10px] font-bold uppercase tracking-wider text-brand-burnt">
             {roleLabel}
           </div>
           {person.title && (
-            <div className="text-[10px] text-brand-textMuted truncate">{person.title}</div>
+            <div className="text-[10px] text-brand-textMuted break-words sm:truncate">{person.title}</div>
           )}
           <div className="text-[10px] text-brand-textMuted font-mono mt-0.5">{person.phone}</div>
+          <div className="mt-1.5 sm:hidden">
+            <PhoneActions phone={person.phone} size="sm" />
+          </div>
         </div>
-        <div className="shrink-0">
+        <div className="shrink-0 hidden sm:block">
           <PhoneActions phone={person.phone} size="sm" />
         </div>
       </div>
@@ -1345,37 +1351,43 @@ function SiteCard({ site }: { site: any }) {
         visited ? 'border-emerald-500/40' : 'border-rose-500/30',
       ].join(' ')}
     >
-      {/* Site identity */}
-      <div className="flex items-start gap-3">
+      {/* Site identity.
+          Stacked on phones: name on its own full-width line, actions beneath.
+          Side by side, the phone buttons and the visited toggle left about
+          120px for the name on a 375px screen, so the list read "Masjid Am…",
+          "Masjid Hai…" - you could not tell which mosque you were marking. */}
+      <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3">
         <div className="flex-1 min-w-0">
-          <div className="font-semibold text-brand-textActive truncate">{site.name}</div>
+          <div className="font-semibold text-brand-textActive break-words sm:truncate">{site.name}</div>
           {site.type === 'boda_stage' && site.estimatedSize ? (
             <div className="text-xs font-semibold text-brand-orangeBright">🏍️ {site.estimatedSize} riders</div>
           ) : null}
           {site.contactPersonName && (
-            <div className="text-xs text-brand-textMuted truncate">
+            <div className="text-xs text-brand-textMuted break-words sm:truncate">
               {site.contactRole ? `${site.contactRole} · ` : ''}{site.contactPersonName}
             </div>
           )}
           {site.areaName && (
-            <div className="text-[10px] text-brand-textMuted/80 truncate">📍 {site.areaName}</div>
+            <div className="text-[10px] text-brand-textMuted/80 break-words sm:truncate">📍 {site.areaName}</div>
           )}
         </div>
-        <PhoneActions phone={site.contactPhone} size="sm" />
-        <form action={`/api/sites/${site.id}/toggle-visited`} method="post">
-          <button
-            type="submit"
-            title={visited ? 'Mark not visited' : 'Mark visited (today)'}
-            className={[
-              'shrink-0 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider whitespace-nowrap',
-              visited
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
-                : 'bg-rose-500/15 text-rose-300 border border-rose-500/40 hover:bg-rose-500/25',
-            ].join(' ')}
-          >
-            {visited ? '✓ Visited' : '○ Not visited'}
-          </button>
-        </form>
+        <div className="flex items-center gap-2 shrink-0">
+          <PhoneActions phone={site.contactPhone} size="sm" />
+          <form action={`/api/sites/${site.id}/toggle-visited`} method="post" className="ml-auto sm:ml-0">
+            <button
+              type="submit"
+              title={visited ? 'Mark not visited' : 'Mark visited (today)'}
+              className={[
+                'shrink-0 min-h-[40px] sm:min-h-0 px-3 py-2 sm:py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider whitespace-nowrap transition active:scale-[0.97]',
+                visited
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
+                  : 'bg-rose-500/15 text-rose-300 border border-rose-500/40 hover:bg-rose-500/25',
+              ].join(' ')}
+            >
+              {visited ? '✓ Visited' : '○ Not visited'}
+            </button>
+          </form>
+        </div>
       </div>
 
       {/* ─────────── Visited state — full assessment summary ─────────── */}

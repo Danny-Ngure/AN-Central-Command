@@ -130,9 +130,15 @@ export default async function AuthedLayout({ children }: { children: React.React
           layout mounted, so it does not replay on every click. */}
       <main className="flex-1 overflow-auto animate-page-in">
         <div className="max-w-[1600px] mx-auto p-4 lg:p-6">
+          {/* On a phone the Back button and the breadcrumbs say the same thing
+              and wrap onto two rows, pushing the page itself further down a
+              screen that has little height to spare. Back is the one you tap,
+              so the crumbs are desktop-only. */}
           <div className="flex items-center gap-3 flex-wrap mb-3">
             <BackButton />
-            <AutoBreadcrumbs />
+            <span className="hidden md:contents">
+              <AutoBreadcrumbs />
+            </span>
           </div>
           {children}
         </div>

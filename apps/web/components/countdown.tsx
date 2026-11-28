@@ -127,9 +127,11 @@ export function Countdown() {
 
   return (
     <div className="w-full border-b border-brand-border bg-gradient-to-r from-brand-burnt/10 via-brand-gold/10 to-brand-teal/10">
-      <div className="max-w-4xl mx-auto px-2 sm:px-4 py-3 md:py-5">
+      {/* Tighter on phones. At full size this strip plus the header ate about a
+          third of a 812px screen, so every page opened below the fold. */}
+      <div className="max-w-4xl mx-auto px-2 sm:px-4 py-1.5 sm:py-3 md:py-5">
         {/* Eyebrow */}
-        <div className="flex items-center justify-center gap-2 mb-2 md:mb-3">
+        <div className="flex items-center justify-center gap-2 mb-1 sm:mb-2 md:mb-3">
           <span className="w-2 h-2 rounded-full bg-brand-burnt animate-pulse" />
           <span
             className="font-black uppercase tracking-[0.18em] text-brand-textActive text-center"
@@ -178,11 +180,11 @@ function Cell({
   const subtle = text === 'text-black' ? 'text-black/60' : 'text-white/80';
   return (
     <div
-      className={`min-w-0 rounded-xl md:rounded-2xl ${fill} shadow-lg flex flex-col items-center justify-center px-0.5 py-2 sm:py-3 md:py-4`}
+      className={`min-w-0 rounded-xl md:rounded-2xl ${fill} shadow-lg flex flex-col items-center justify-center px-0.5 py-1 sm:py-3 md:py-4`}
     >
       <span
         className={`font-black tabular-nums leading-none ${text} ${live ? 'animate-pulse' : ''}`}
-        style={{ fontSize: 'clamp(1.5rem, 8vw, 4.5rem)' }}
+        style={{ fontSize: 'clamp(1.15rem, 7vw, 4.5rem)' }}
       >
         {str}
       </span>

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { BrandMark } from './brand';
 import { CommandSearch } from './command-search';
 import { LogoutButton } from './logout-button';
@@ -122,6 +123,9 @@ export function TopNav({ user, wards, villages = [] }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<string | null>(null); // accordion
   const [mobileWard, setMobileWard] = useState<string | null>(null);
+  // The drawer is portalled to document.body, which does not exist during SSR.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const navRef = useRef<HTMLDivElement>(null);
 
   // Active-group detection by path prefix.
@@ -423,11 +427,16 @@ export function TopNav({ user, wards, villages = [] }: Props) {
       {/* Brand accent line — the full warm palette under the nav, every page. */}
       <div className="h-[3px] w-full bg-gradient-to-r from-brand-burnt via-brand-gold to-brand-teal" />
 
-      {/* Mobile drawer */}
-      {mobileOpen && (
+      {/* Mobile drawer.
+          Rendered through a PORTAL on document.body, not inside this <header>.
+          The header is `sticky z-40`, which makes it a stacking context, so a
+          drawer nested inside it can never rise above the bottom nav or the
+          quick-add button (also z-40, but later in the DOM). That is what used
+          to bury the Sign out button underneath the bottom bar. */}
+      {mobileOpen && mounted && createPortal(
         <>
           <div
-            className="md:hidden fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm"
+            className="md:hidden fixed inset-0 z-[200] bg-black/70 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />
@@ -435,13 +444,37 @@ export function TopNav({ user, wards, villages = [] }: Props) {
             role="dialog"
             aria-modal="true"
             style={{ backgroundColor: '#FBF1E3' }}
-            className="md:hidden fixed top-0 right-0 z-[70] w-[86%] max-w-[22rem] h-[100dvh] border-l border-brand-borderStrong shadow-2xl flex flex-col"
+            className="md:hidden fixed top-0 right-0 z-[210] w-[86%] max-w-[22rem] h-[100dvh] border-l border-brand-borderStrong shadow-2xl flex flex-col"
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-brand-border">
               <BrandMark size={34} variant="compact" withName={true} />
               <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close menu" className="p-2 rounded-lg hover:bg-black/5">
                 <CloseIcon />
               </button>
+            </div>
+
+            {/* Who you are. Sign out is the pinned button at the foot of the
+                drawer - one button, always on screen, never scrolled away. */}
+            <div className="px-4 py-3 border-b border-brand-border bg-brand-cardBgHeavy/40 space-y-2.5">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-burnt text-sm font-black text-white">
+                  {initialsOf(user.fullName)}
+                </span>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-bold text-brand-textActive">{user.fullName}</div>
+                  <div className="truncate text-[11px] text-brand-textMuted">
+                    {ROLE_LABEL[user.role] ?? user.role}
+                    {user.wardName && <span> · {user.wardName}</span>}
+                  </div>
+                </div>
+              </div>
+              <Link
+                href="/account/password"
+                onClick={() => setMobileOpen(false)}
+                className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl border border-brand-border px-3 text-xs font-bold uppercase tracking-wider text-brand-textActive transition active:scale-[0.98] hover:border-brand-burnt hover:text-brand-burnt"
+              >
+                🔑 Change password
+              </Link>
             </div>
 
             <nav className="flex-1 overflow-y-auto py-2">
@@ -566,26 +599,30 @@ export function TopNav({ user, wards, villages = [] }: Props) {
               </div>
             </nav>
 
-            <div className="border-t border-brand-border bg-brand-cardBgHeavy/40 px-4 py-3">
-              <div className="text-sm font-semibold text-brand-textActive">{user.fullName}</div>
-              <div className="text-[10px] text-brand-textMuted mb-2">
-                {ROLE_LABEL[user.role] ?? user.role}
-                {user.wardName && <span> · {user.wardName}</span>}
-              </div>
-              <Link
-                href="/account/password"
-                onClick={() => setMobileOpen(false)}
-                className="mb-2 inline-flex items-center gap-2 rounded-lg border border-brand-border px-3 py-2 text-xs font-semibold text-brand-textActive hover:border-brand-burnt hover:text-brand-burnt transition"
-              >
-                🔑 Change password
-              </Link>
-              <LogoutButton />
+            {/* Second Sign out, pinned below the menu, so it is in reach
+                whether you read the drawer top-down or thumb-up from the
+                bottom. Padded clear of the iPhone home indicator. */}
+            <div
+              className="border-t border-brand-border bg-brand-cardBgHeavy/40 px-4 pt-3"
+              style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}
+            >
+              <LogoutButton variant="prominent" />
             </div>
           </div>
-        </>
+        </>,
+        document.body,
       )}
     </header>
   );
+}
+
+/** "Alfayo Nelson" → "AN". Used for the drawer's account avatar. */
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  const first = parts[0]![0] ?? '';
+  const last = parts.length > 1 ? parts[parts.length - 1]![0] ?? '' : '';
+  return (first + last).toUpperCase();
 }
 
 // ── Desktop dropdown (simple link list) ─────────────────────────────────────

@@ -129,12 +129,15 @@ export function QuickAdd({ wards }: { wards: Ward[] }) {
 
   return (
     <>
-      {/* Floating action button */}
+      {/* Floating action button — desktop only.
+          On a phone the bottom nav already carries a big raised "+ Add" in the
+          centre. Showing this one too put two orange "+" buttons on screen at
+          once, stacked over each other and over the content behind them. */}
       <button
         type="button"
         onClick={() => setOpen(true)}
         title="Quick add an activity"
-        className="fixed bottom-24 md:bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-brand-burnt px-5 py-3 text-sm font-bold text-white shadow-xl hover:bg-brand-rust transition"
+        className="hidden md:inline-flex fixed bottom-5 right-5 z-40 items-center gap-2 rounded-full bg-brand-burnt px-5 py-3 text-sm font-bold text-white shadow-xl hover:bg-brand-rust transition"
       >
         <span className="text-lg leading-none">＋</span>
         <span className="hidden sm:inline">Quick Add</span>
