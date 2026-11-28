@@ -83,7 +83,12 @@ export function FlamesRoster({ groups }: { groups: Group[] }) {
                       </span>
                     </div>
                     {m.phone ? (
-                      <PhoneActions phone={intl ?? m.phone} size="sm" defaultMessage={`Hello ${m.name}, greetings from the Alfayo Flames crew.`} />
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <a href={`tel:${intl ?? m.phone}`} className="font-mono text-[11px] font-semibold text-brand-textActive hover:text-brand-burnt whitespace-nowrap">
+                          {intl ?? m.phone}
+                        </a>
+                        <PhoneActions phone={intl ?? m.phone} size="sm" defaultMessage={`Hello ${m.name}, greetings from the Alfayo Flames crew.`} />
+                      </div>
                     ) : (
                       <span className="text-[10px] text-brand-textMuted italic shrink-0">No phone</span>
                     )}

@@ -101,7 +101,12 @@ export function WardTeamRoster({ ward, members }: { ward: string; members: WardT
 
               <div className="mt-1.5 pl-9">
                 {m.phone ? (
-                  <PhoneActions phone={intl ?? m.phone} size="sm" defaultMessage={`Hello ${m.name}, greetings from Team Alfayo Nelson — ${ward}.`} />
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <a href={`tel:${intl ?? m.phone}`} className="font-mono text-[11px] font-semibold text-brand-textActive hover:text-brand-burnt whitespace-nowrap">
+                      {intl ?? m.phone}
+                    </a>
+                    <PhoneActions phone={intl ?? m.phone} size="sm" defaultMessage={`Hello ${m.name}, greetings from Team Alfayo Nelson — ${ward}.`} />
+                  </div>
                 ) : (
                   <span className="text-[10px] text-brand-textMuted italic">No phone</span>
                 )}

@@ -287,9 +287,20 @@ export default async function CommunityDetail({
                     <td className="px-3 py-2">
                       <VoterCell match={matchByAttendee.get(a.id)} />
                     </td>
+                    {/* The number is shown, not just the buttons. You need to
+                        be able to read it off, dictate it, or copy it - the
+                        icons alone hid the one piece of data people came for. */}
                     <td className="px-3 py-2">
                       {a.phone ? (
-                        <PhoneActions phone={a.phone} size="sm" />
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <a
+                            href={`tel:${a.phone}`}
+                            className="font-mono text-[12px] font-semibold text-brand-textActive hover:text-brand-burnt whitespace-nowrap"
+                          >
+                            {a.phone}
+                          </a>
+                          <PhoneActions phone={a.phone} size="sm" />
+                        </div>
                       ) : (
                         <span className="text-[10px] text-brand-textMuted italic">not recorded</span>
                       )}
