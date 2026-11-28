@@ -20,6 +20,13 @@ export interface VoterRow {
   wardId?: string | null;
   pollingStationName?: string | null;
   pollingStationId?: string | null;
+  /**
+   * Communities this voter appears in, from community_voter_matches
+   * (migration 0017). Only 'confirmed' and 'likely' grades are passed here —
+   * a 'shared_line' match is a household phone, not this person, and must not
+   * be shown as their community membership.
+   */
+  communities?: string[] | null;
 }
 
 interface Props {
@@ -64,6 +71,7 @@ export function VoterList({
               <th className="text-left font-semibold px-3 py-2 border-b border-brand-border">Age</th>
               {showWard && <th className="text-left font-semibold px-3 py-2 border-b border-brand-border">Ward</th>}
               {showStation && <th className="text-left font-semibold px-3 py-2 border-b border-brand-border">Polling station</th>}
+              <th className="text-left font-semibold px-3 py-2 border-b border-brand-border">Community</th>
               <th className="text-left font-semibold px-3 py-2 border-b border-brand-border">Phone</th>
               <th className="text-right font-semibold px-3 py-2 border-b border-brand-border">Actions</th>
             </tr>
@@ -105,6 +113,23 @@ export function VoterList({
                     )}
                   </td>
                 )}
+                <td className="px-3 py-2 whitespace-nowrap">
+                  {v.communities && v.communities.length > 0 ? (
+                    <span className="inline-flex gap-1 flex-wrap">
+                      {v.communities.map((c) => (
+                        <Link
+                          key={c}
+                          href={`/communities/${encodeURIComponent(c)}`}
+                          className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border bg-brand-orangeBright/15 text-brand-orangeBright border-brand-orangeBright/40 hover:bg-brand-orangeBright/25"
+                        >
+                          {c}
+                        </Link>
+                      ))}
+                    </span>
+                  ) : (
+                    <span className="text-brand-textMuted italic text-[11px]">—</span>
+                  )}
+                </td>
                 <td className="px-3 py-2 text-brand-textMuted font-mono whitespace-nowrap">
                   {v.phone ? maskPhone(v.phone) : '—'}
                 </td>

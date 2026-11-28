@@ -106,7 +106,31 @@ export default async function VotersPage({ searchParams }: PageProps) {
       .limit(PAGE_SIZE)
       .offset(offset);
 
-    return { wards: wardRows, stations: stationRows, rows, total: countRow?.total ?? 0 };
+    // Community membership for just this page of voters.
+    //
+    // Only 'confirmed' and 'likely' grades are carried through. A 'shared_line'
+    // match means the phone is registered to someone else in the household, so
+    // showing it here would label a voter with a community they may have no
+    // connection to. Scoped to the 50 ids on screen rather than the whole view.
+    const ids = rows.map((r) => r.id);
+    const communityRows = ids.length
+      ? ((await tx.execute(sql`
+          SELECT voter_id, array_agg(DISTINCT community ORDER BY community) AS communities
+          FROM community_voter_matches
+          WHERE voter_id IN ${ids} AND confidence IN ('confirmed','likely')
+          GROUP BY voter_id
+        `)) as unknown as Array<{ voter_id: string; communities: string[] }>)
+      : [];
+
+    const byVoter = new Map(communityRows.map((r) => [r.voter_id, r.communities]));
+    const rowsWithCommunities = rows.map((r) => ({ ...r, communities: byVoter.get(r.id) ?? null }));
+
+    return {
+      wards: wardRows,
+      stations: stationRows,
+      rows: rowsWithCommunities,
+      total: countRow?.total ?? 0,
+    };
   });
 
   return (
