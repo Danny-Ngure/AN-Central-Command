@@ -27,7 +27,8 @@ export function EnrollForm({ step2Token }: Props) {
       const body = await res.json();
 
       if (body.success) {
-        router.push('/dashboard');
+        // Same route as a normal sign-in: greet, then on to the home page.
+        router.push('/welcome');
         router.refresh();
         return;
       }

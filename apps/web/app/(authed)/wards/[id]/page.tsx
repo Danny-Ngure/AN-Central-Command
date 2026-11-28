@@ -22,6 +22,11 @@ import { PhoneActions } from '@/components/phone-actions';
 import { WardLocatorMap } from '@/components/map/ward-locator-map';
 import { AddWardMemberForm } from '@/components/add-ward-member-form';
 
+// Always render on request. Without this the page is cached, so a visited
+// toggle or a logged visit updates the database but the user is sent back to
+// a stale copy showing the old state - which reads as 'it didn't save'.
+export const dynamic = 'force-dynamic';
+
 // Ward detail page. Everything a ward coordinator needs at a glance:
 //   - voter demographics (gender pie + youth share donut)
 //   - polling stations + registered voter totals

@@ -32,7 +32,10 @@ export function LoginForm() {
       const body = await res.json();
 
       if (body.success) {
-        router.push('/dashboard');
+        // /welcome greets the user by role and then forwards itself to
+        // /dashboard. Going via the splash rather than straight to the home
+        // page is deliberate — see app/welcome/page.tsx.
+        router.push('/welcome');
         router.refresh();
         return;
       }

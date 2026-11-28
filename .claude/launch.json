@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "central-command",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@an/web", "dev"],
+      "port": 3000
+    },
+    {
+      "name": "central-command-prototype",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "prototypes/vite-react-sketch", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}

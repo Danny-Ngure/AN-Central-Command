@@ -10,6 +10,11 @@ import { Pie } from '@/components/charts/pie';
 import { BarChart } from '@/components/charts/bar-chart';
 import { streamsForStation } from '@/data/nyali-polling-streams';
 
+// Always render on request. Without this the page is cached, so a visited
+// toggle or a logged visit updates the database but the user is sent back to
+// a stale copy showing the old state - which reads as 'it didn't save'.
+export const dynamic = 'force-dynamic';
+
 // /polling-stations/[id]?tab=voters|streams|demographics|turnout
 //
 // Tabs (default = voters, addressing the user's clear ask: clicking "View voters"

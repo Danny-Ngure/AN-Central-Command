@@ -5,6 +5,11 @@ import { getServerAuthOrRedirect } from '@/lib/server-auth';
 import { withRlsTx } from '@/lib/api';
 import { VoterList } from '@/components/voter-list';
 
+// Always render on request. Without this the page is cached, so a visited
+// toggle or a logged visit updates the database but the user is sent back to
+// a stale copy showing the old state - which reads as 'it didn't save'.
+export const dynamic = 'force-dynamic';
+
 // /voters — constituency-wide voter search.
 //
 // Search params:

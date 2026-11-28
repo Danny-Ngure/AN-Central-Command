@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { eq } from 'drizzle-orm';
 import { auditLog, communitySites } from '@an/db';
 import { withRlsTx } from '@/lib/api';
@@ -163,6 +164,16 @@ export async function POST(
       context: { source: 'ward_detail_ui' },
     });
   });
+
+  // Drop the cached copy of every page that shows this site's state, so the
+
+  // redirect lands on fresh HTML rather than the pre-click version.
+
+  revalidatePath('/wards/[id]', 'page');
+
+  revalidatePath('/wards');
+
+  revalidatePath('/dashboard');
 
   const referer = req.headers.get('referer');
   return NextResponse.redirect(referer ?? new URL('/wards', req.url));

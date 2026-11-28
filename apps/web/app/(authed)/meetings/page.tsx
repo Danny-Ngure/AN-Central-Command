@@ -12,6 +12,11 @@ import { withRlsTx } from '@/lib/api';
 import { PhoneActions } from '@/components/phone-actions';
 import { buildMeetingReminder, formatMeetingDateLong, formatTime12 } from '@/lib/datetime';
 
+// Always render on request. Without this the page is cached, so a visited
+// toggle or a logged visit updates the database but the user is sent back to
+// a stale copy showing the old state - which reads as 'it didn't save'.
+export const dynamic = 'force-dynamic';
+
 // /meetings — the central scheduling hub.
 //
 // One server-rendered page with three job-to-be-done modes selected via URL:
