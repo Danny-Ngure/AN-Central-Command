@@ -12,6 +12,37 @@ export interface GreetingPerson {
   wardName?: string | null;
 }
 
+/**
+ * Roles that see the welcome screen: the leadership and the co-ordinators.
+ *
+ * Ordinary field members - canvassers and polling agents - go straight to the
+ * home page. They sign in to do a job, often on a phone in the field, and a
+ * splash screen between them and their work is friction, not welcome.
+ *
+ * This is an allow-list rather than a block-list on purpose: a role added to
+ * the enum later defaults to NO splash, which is the harmless way to be wrong.
+ * The 'View-As:' preview logins are canvassers, so they are excluded too.
+ */
+const GREETED_ROLES = new Set([
+  'candidate',
+  'campaign_manager',
+  'chief_strategist',
+  'constituency_coordinator',
+  'patron_ceo',
+  'ward_coordinator',
+  'assistant_ward_coordinator',
+  'polling_station_lead',
+  'influence_liaison',
+  'media_head',
+  'comms_head',
+  'tech_lead',
+  'finance_lead',
+]);
+
+export function shouldShowWelcome(role: string): boolean {
+  return GREETED_ROLES.has(role);
+}
+
 /** People the campaign greets with a specific form of words. */
 const BY_NAME: Record<string, string> = {
   'Benson Imoli': 'Welcome Team Leader, Alfayo Nelson Hope Foundation',

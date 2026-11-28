@@ -124,7 +124,11 @@ export default async function AuthedLayout({ children }: { children: React.React
           </div>
         </div>
       )}
-      <main className="flex-1 overflow-auto">
+      {/* animate-page-in runs when this layout first mounts - i.e. on arrival
+          from the welcome screen or a cold load - so the home page eases in
+          instead of snapping. Moving between pages inside the app keeps this
+          layout mounted, so it does not replay on every click. */}
+      <main className="flex-1 overflow-auto animate-page-in">
         <div className="max-w-[1600px] mx-auto p-4 lg:p-6">
           <div className="flex items-center gap-3 flex-wrap mb-3">
             <BackButton />

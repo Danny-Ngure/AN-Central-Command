@@ -90,6 +90,24 @@ export default {
         'brand-sky':    '0 0 16px rgba(6, 148, 148, 0.26)',  // teal (info)
         'brand-gold':   '0 0 18px rgba(255, 206, 27, 0.30)', // highlight pop
       },
+      keyframes: {
+        // Typing caret on the post-sign-in welcome screen.
+        'caret-blink': {
+          '0%, 45%':   { opacity: '1' },
+          '50%, 95%':  { opacity: '0' },
+          '100%':      { opacity: '1' },
+        },
+        // Content easing in when the authed shell first mounts, so arriving
+        // from the welcome screen is a fade rather than a snap.
+        'page-in': {
+          from: { opacity: '0', transform: 'translateY(6px)' },
+          to:   { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'caret-blink': 'caret-blink 1.1s steps(1, end) infinite',
+        'page-in': 'page-in 420ms ease-out both',
+      },
     },
   },
   plugins: [],
