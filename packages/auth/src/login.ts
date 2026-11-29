@@ -1,5 +1,5 @@
 import { authCredentials, db, people } from '@an/db';
-import { and, eq, inArray, isNull, or } from 'drizzle-orm';
+import { and, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 import { verifyPassword } from './passwords';
 import { verifyTotp } from './totp';
 import { checkAuthRateLimit, recordAuthFailure, resetAuthAttempts } from './rate-limit';
@@ -125,13 +125,22 @@ export async function login(input: LoginInput): Promise<LoginResult> {
   // format (07…, +254…, 254…, bare 7…) — phoneVariants() expands the input to all
   // equivalent spellings so it matches whatever spelling we stored. The special
   // admin (Dan Ngure) uses the literal phone "ADMIN001", handled as a literal.
-  const candidates = phoneVariants(input.phoneOrEmail);
+  // Matched case-insensitively, and the email is trimmed. Identifiers that
+  // are not digits - "ADMIN001", an email address - were previously compared
+  // exactly, so typing "admin001" was rejected as an unknown account with the
+  // same message as a wrong password, which is impossible to diagnose from the
+  // login screen. A phone number has no case, so lowering it changes nothing.
+  const candidates = phoneVariants(input.phoneOrEmail).map((c) => c.toLowerCase());
+  const typed = input.phoneOrEmail.trim().toLowerCase();
   const personRows = await db
     .select()
     .from(people)
     .where(
       and(
-        or(inArray(people.phone, candidates), eq(people.email, input.phoneOrEmail)),
+        or(
+          inArray(sql`lower(${people.phone})`, candidates),
+          sql`lower(${people.email}) = ${typed}`,
+        ),
         eq(people.active, true),
         isNull(people.deletedAt),
       ),
