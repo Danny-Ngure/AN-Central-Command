@@ -91,6 +91,7 @@ const TEAM_LINKS: SubLink[] = [
   { href: '/team?group=warembo', label: 'Warembo' },
   { href: '/team?group=flames', label: 'Alfayo Flames' },
   { href: '/communities', label: 'Communities' },
+  { href: '/messages', label: '✉ Messages (SMS & WhatsApp)' },
 ];
 
 const IMPORT_LINKS: SubLink[] = [
