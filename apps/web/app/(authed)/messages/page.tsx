@@ -1,7 +1,11 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { eq } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
+import { db, people } from '@an/db';
 import { getServerAuthOrRedirect } from '@/lib/server-auth';
 import { withRlsTx } from '@/lib/api';
+import { canUseMessaging } from '@/lib/admin';
 import { AUDIENCE_LABELS, type AudienceSource } from '@/lib/audience';
 import { Composer } from './composer';
 
@@ -25,6 +29,16 @@ interface Row {
 
 export default async function MessagesPage() {
   const claims = await getServerAuthOrRedirect();
+
+  // Access check, enforced here and not merely by hiding the menu entry.
+  // notFound() rather than a redirect or an "access denied" page: someone who
+  // is not allowed to use this should not learn that it exists.
+  const [me] = await db
+    .select({ fullName: people.fullName })
+    .from(people)
+    .where(eq(people.id, claims.sub))
+    .limit(1);
+  if (!canUseMessaging(me?.fullName)) notFound();
 
   const data = await withRlsTx(claims, async (tx) => {
     const broadcasts = (await tx.execute(sql`

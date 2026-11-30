@@ -22,6 +22,11 @@ export const ELEVATED_ROLES = new Set([
   'candidate', 'campaign_manager', 'chief_strategist', 'constituency_coordinator', 'tech_lead',
 ]);
 
+// Mass-messaging access lives in its own module with no db import, so the
+// client-side nav can ask the same question. Re-exported here because this is
+// where the rest of the app looks for permission rules.
+export { MESSAGING_ALLOWED_NAMES, canUseMessaging } from './messaging-access';
+
 /** True iff the given person is the Super Admin (Dan Ngure). Looks up the name so a
  *  rotated phone/ID can never accidentally grant or revoke super-admin powers. */
 export async function isSuperAdmin(personId: string): Promise<boolean> {

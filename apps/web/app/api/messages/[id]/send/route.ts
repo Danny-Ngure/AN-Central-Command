@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { sql } from 'drizzle-orm';
 import { withRlsTx, ok, err } from '@/lib/api';
 import { getServerAuth } from '@/lib/server-auth';
+import { assertCanMessage } from '@/lib/messaging-guard';
 import { getSmsProvider } from '@/lib/sms-provider';
 
 // POST /api/messages/[id]/send
@@ -29,6 +30,10 @@ export async function POST(_req: NextRequest, { params }: { params: { id: string
   const claims = await getServerAuth();
   if (!claims) return err('AUTH_REQUIRED', 'Sign in first.', 401);
 
+  // Mass messaging is restricted to named people - see lib/admin.ts.
+  if (!(await assertCanMessage(claims.sub))) {
+    return err('MSG_FORBIDDEN', 'You do not have access to mass messaging.', 403);
+  }
   const broadcastId = params.id;
   if (!broadcastId) return err('MSG_NO_ID', 'Which broadcast?', 400);
 

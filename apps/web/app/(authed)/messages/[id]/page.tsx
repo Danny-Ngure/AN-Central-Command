@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
+import { db, people } from '@an/db';
+import { canUseMessaging } from '@/lib/admin';
 import { getServerAuthOrRedirect } from '@/lib/server-auth';
 import { withRlsTx } from '@/lib/api';
 import { AUDIENCE_LABELS, type AudienceSource } from '@/lib/audience';
@@ -19,6 +21,15 @@ export default async function BroadcastPage({
   params, searchParams,
 }: { params: { id: string }; searchParams: { page?: string } }) {
   const claims = await getServerAuthOrRedirect();
+
+  // Same gate as the index - a direct link to a broadcast must not bypass it.
+  const [me] = await db
+    .select({ fullName: people.fullName })
+    .from(people)
+    .where(eq(people.id, claims.sub))
+    .limit(1);
+  if (!canUseMessaging(me?.fullName)) notFound();
+
   const page = Math.max(1, Number(searchParams.page ?? 1) || 1);
 
   const data = await withRlsTx(claims, async (tx) => {

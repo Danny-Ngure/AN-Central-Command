@@ -8,6 +8,7 @@ import { BrandMark } from './brand';
 import { CommandSearch } from './command-search';
 import { LogoutButton } from './logout-button';
 import { ThemeToggle } from './theme-toggle';
+import { canUseMessaging } from '@/lib/messaging-access';
 
 // Top navigation — grouped dropdowns.
 //
@@ -91,7 +92,6 @@ const TEAM_LINKS: SubLink[] = [
   { href: '/team?group=warembo', label: 'Warembo' },
   { href: '/team?group=flames', label: 'Alfayo Flames' },
   { href: '/communities', label: 'Communities' },
-  { href: '/messages', label: '✉ Messages (SMS & WhatsApp)' },
 ];
 
 const IMPORT_LINKS: SubLink[] = [
@@ -119,6 +119,17 @@ interface Props {
 export function TopNav({ user, wards, villages = [] }: Props) {
   const pathname = usePathname() ?? '';
   const privileged = PRIVILEGED_ROLES.has(user.role) || SUPER_ADMIN_NAMES.has(user.fullName);
+
+  // Mass messaging is restricted to named people (lib/messaging-access.ts).
+  // Hiding the entries is only the first layer - both pages and all three API
+  // routes check the same rule, so a typed URL gets nowhere.
+  const canMessage = canUseMessaging(user.fullName);
+  const teamLinks = canMessage
+    ? [...TEAM_LINKS, { href: '/messages', label: '✉ Messaging (SMS & WhatsApp)' }]
+    : TEAM_LINKS;
+  const importLinks = canMessage
+    ? [...IMPORT_LINKS, { href: '/messages', label: '✉ Messaging' }]
+    : IMPORT_LINKS;
 
   const [openMenu, setOpenMenu] = useState<string | null>(null); // desktop dropdown
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -350,7 +361,7 @@ export function TopNav({ user, wards, villages = [] }: Props) {
             active={activeGroup === 'team'}
             open={openMenu === 'team'}
             onToggle={() => setOpenMenu((m) => (m === 'team' ? null : 'team'))}
-            links={TEAM_LINKS}
+            links={teamLinks}
             pathname={pathname}
             topBtnClass={topBtn('team')}
           />
@@ -363,7 +374,7 @@ export function TopNav({ user, wards, villages = [] }: Props) {
               active={activeGroup === 'import'}
               open={openMenu === 'import'}
               onToggle={() => setOpenMenu((m) => (m === 'import' ? null : 'import'))}
-              links={IMPORT_LINKS}
+              links={importLinks}
               pathname={pathname}
               topBtnClass={topBtn('import')}
             />
@@ -566,7 +577,7 @@ export function TopNav({ user, wards, villages = [] }: Props) {
                 open={mobileSection === 'team'}
                 onToggle={() => setMobileSection((s) => (s === 'team' ? null : 'team'))}
               >
-                {TEAM_LINKS.map((s) => (
+                {teamLinks.map((s) => (
                   <MobileLink key={s.href} href={s.href} label={s.label} sub onNav={() => setMobileOpen(false)} />
                 ))}
               </MobileSection>
@@ -579,7 +590,7 @@ export function TopNav({ user, wards, villages = [] }: Props) {
                   open={mobileSection === 'import'}
                   onToggle={() => setMobileSection((s) => (s === 'import' ? null : 'import'))}
                 >
-                  {IMPORT_LINKS.map((s) => (
+                  {importLinks.map((s) => (
                     <MobileLink key={s.href} href={s.href} label={s.label} sub onNav={() => setMobileOpen(false)} />
                   ))}
                 </MobileSection>

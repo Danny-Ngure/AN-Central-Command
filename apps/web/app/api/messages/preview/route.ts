@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { sql } from 'drizzle-orm';
 import { withAuth, withRlsTx, ok, err } from '@/lib/api';
+import { assertCanMessage } from '@/lib/messaging-guard';
 import { audienceQuery, renderTemplate, type AudienceFilter } from '@/lib/audience';
 
 // POST /api/messages/preview
@@ -14,6 +15,10 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export const POST = withAuth(async (req: NextRequest, { claims }) => {
+  // Mass messaging is restricted to named people - see lib/admin.ts.
+  if (!(await assertCanMessage(claims.sub))) {
+    return err('MSG_FORBIDDEN', 'You do not have access to mass messaging.', 403);
+  }
   const body = (await req.json()) as { filter: AudienceFilter; template?: string };
   if (!body?.filter?.source) return err('MSG_BAD_AUDIENCE', 'Pick an audience first.', 400);
 
