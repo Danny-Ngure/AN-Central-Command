@@ -3,6 +3,7 @@ import { sql, eq, and, asc, isNull } from 'drizzle-orm';
 import { pollingStations, voters, wards } from '@an/db';
 import { getServerAuthOrRedirect } from '@/lib/server-auth';
 import { withRlsTx } from '@/lib/api';
+import { voterSearchFilter } from '@/lib/voter-search';
 import { VoterList } from '@/components/voter-list';
 
 // Always render on request. Without this the page is cached, so a visited
@@ -13,7 +14,8 @@ export const dynamic = 'force-dynamic';
 // /voters — constituency-wide voter search.
 //
 // Search params:
-//   ?q=string          surname or first-name prefix (ILIKE)
+//   ?q=string          free text — name (surname / first / middle), national ID,
+//                      register serial, or phone in any format. See lib/voter-search.ts
 //   ?ward=<id>         restrict to one ward (drop-down filter)
 //   ?station=<id>      restrict to one polling station (drop-down filter)
 //   ?gender=M|F|U      gender filter
@@ -70,9 +72,7 @@ export default async function VotersPage({ searchParams }: PageProps) {
     if (stationId) filters.push(eq(voters.pollingStationId, stationId));
     if (gender) filters.push(eq(voters.gender, gender));
     if (q) {
-      filters.push(
-        sql`(${voters.surname} ILIKE ${q + '%'} OR ${voters.firstName} ILIKE ${q + '%'})`,
-      );
+      filters.push(voterSearchFilter(q));
     }
     if (age === 'youth') {
       filters.push(sql`${voters.dateOfBirth} IS NOT NULL AND date_part('year', age(${voters.dateOfBirth})) BETWEEN 18 AND 34`);
@@ -146,7 +146,8 @@ export default async function VotersPage({ searchParams }: PageProps) {
         <h1 className="text-2xl font-bold text-brand-textActive">Voter Search</h1>
         <p className="text-sm text-brand-textMuted">
           All voters across Nyali Constituency. Filter by ward, polling station, gender,
-          age band, or phone availability. Search by surname or first name.
+          age band, or phone availability. The search box takes a name (surname, first
+          or middle), a national ID, a register serial, or a phone number in any format.
         </p>
       </header>
 
@@ -202,12 +203,12 @@ function FilterBar({
   const hasAny = q || wardId || stationId || gender || age || hasPhone !== null;
   return (
     <form className="rounded-xl border border-brand-border bg-brand-cardBg p-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-      <Field label="Search (surname or first name)" wide>
+      <Field label="Search — name, ID, phone or serial" wide>
         <input
           type="text"
           name="q"
           defaultValue={q}
-          placeholder="e.g. Mwangi"
+          placeholder="Mwangi · 23708652 · 0712345678"
           className="w-full bg-brand-field border border-brand-border rounded-md px-3 py-2 text-sm text-brand-textActive focus:outline-none focus:border-brand-tealBlue"
         />
       </Field>

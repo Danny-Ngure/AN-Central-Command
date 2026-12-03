@@ -56,6 +56,11 @@ export const voters = pgTable(
     dateOfBirth: date('date_of_birth'),
     // When the voter registered. The best single signal for who has voted before.
     registrationDate: date('registration_date'),
+    // Generated in Postgres (migration 0020): surname + first_name, uppercased, with
+    // the register's digit-for-letter typos folded back ('0UMA' -> 'OUMA'). Backed by
+    // a trigram GIN index, which is what lets a name search use an index at all.
+    // Read-only: never write to this column, Postgres maintains it.
+    searchName: text('search_name'),
     gender: voterGender('gender').notNull().default('U'),
     // Kept as plain text — denormalised for fast filter, not authoritative. The wardId FK is.
     county: text('county').notNull().default('Mombasa'),

@@ -4,6 +4,7 @@ import { sql, eq, and, asc, isNull } from 'drizzle-orm';
 import { pollingStations, voters, wards } from '@an/db';
 import { getServerAuthOrRedirect } from '@/lib/server-auth';
 import { withRlsTx } from '@/lib/api';
+import { voterSearchFilter } from '@/lib/voter-search';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { VoterList } from '@/components/voter-list';
 
@@ -63,9 +64,7 @@ export default async function WardVotersPage({ params, searchParams }: PageProps
     if (stationId) filters.push(eq(voters.pollingStationId, stationId));
     if (gender) filters.push(eq(voters.gender, gender));
     if (q) {
-      filters.push(
-        sql`(${voters.surname} ILIKE ${q + '%'} OR ${voters.firstName} ILIKE ${q + '%'})`,
-      );
+      filters.push(voterSearchFilter(q));
     }
     if (age === 'youth') {
       filters.push(sql`${voters.dateOfBirth} IS NOT NULL AND date_part('year', age(${voters.dateOfBirth})) BETWEEN 18 AND 34`);
@@ -129,12 +128,12 @@ export default async function WardVotersPage({ params, searchParams }: PageProps
       </header>
 
       <form className="rounded-xl border border-brand-border bg-brand-cardBg p-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        <Field label="Search (surname or first name)" wide>
+        <Field label="Search — name, ID, phone or serial" wide>
           <input
             type="text"
             name="q"
             defaultValue={q}
-            placeholder="e.g. Mwangi"
+            placeholder="Mwangi · 23708652 · 0712345678"
             className="w-full bg-brand-field border border-brand-border rounded-md px-3 py-2 text-sm text-brand-textActive focus:outline-none focus:border-brand-tealBlue"
           />
         </Field>
