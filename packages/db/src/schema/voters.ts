@@ -43,9 +43,19 @@ export const voters = pgTable(
     // National ID — pgcrypto-encrypted in post-generate migration.
     nationalId: text('national_id'),
     surname: text('surname').notNull(),
+    // firstName holds the register's fname + mname joined, which is how the first
+    // import landed and what the UI has displayed ever since. middleName keeps the
+    // mname part on its own so a three-part name can still be matched part-by-part.
     firstName: text('first_name').notNull(),
+    middleName: text('middle_name'),
+    // The serial number printed in the IEBC register — what a polling agent reads off
+    // the paper copy. Not unique: the register itself repeats serials for people
+    // registered in two wards.
+    serialNo: text('serial_no'),
     // Held as a date (no time component). Used to compute age bands; rarely surfaced raw.
     dateOfBirth: date('date_of_birth'),
+    // When the voter registered. The best single signal for who has voted before.
+    registrationDate: date('registration_date'),
     gender: voterGender('gender').notNull().default('U'),
     // Kept as plain text — denormalised for fast filter, not authoritative. The wardId FK is.
     county: text('county').notNull().default('Mombasa'),
@@ -76,6 +86,8 @@ export const voters = pgTable(
     surnameIdx: index('voters_surname_idx').on(t.surname),
     genderIdx: index('voters_gender_idx').on(t.gender),
     dobIdx: index('voters_dob_idx').on(t.dateOfBirth),
+    serialNoIdx: index('voters_serial_no_idx').on(t.serialNo),
+    registrationDateIdx: index('voters_registration_date_idx').on(t.registrationDate),
   }),
 );
 

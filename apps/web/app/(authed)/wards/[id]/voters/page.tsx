@@ -90,6 +90,8 @@ export default async function WardVotersPage({ params, searchParams }: PageProps
         firstName: voters.firstName,
         gender: voters.gender,
         dateOfBirth: voters.dateOfBirth,
+        serialNo: voters.serialNo,
+        registrationDate: voters.registrationDate,
         phone: voters.phone,
         pollingStationId: voters.pollingStationId,
         pollingStationName: pollingStations.name,

@@ -16,6 +16,10 @@ export interface VoterRow {
   gender: string;
   dateOfBirth: string | Date | null;
   phone: string | null;
+  /** Serial printed in the IEBC register — what an agent matches against the paper copy. */
+  serialNo?: string | null;
+  /** When they registered. Shown as a year: a 2013 registration has voted before. */
+  registrationDate?: string | Date | null;
   wardName?: string | null;
   wardId?: string | null;
   pollingStationName?: string | null;
@@ -69,6 +73,7 @@ export function VoterList({
               <th className="text-left font-semibold px-3 py-2 border-b border-brand-border">First name</th>
               <th className="text-left font-semibold px-3 py-2 border-b border-brand-border">Gender</th>
               <th className="text-left font-semibold px-3 py-2 border-b border-brand-border">Age</th>
+              <th className="text-left font-semibold px-3 py-2 border-b border-brand-border" title="Year the voter registered">Reg.</th>
               {showWard && <th className="text-left font-semibold px-3 py-2 border-b border-brand-border">Ward</th>}
               {showStation && <th className="text-left font-semibold px-3 py-2 border-b border-brand-border">Polling station</th>}
               <th className="text-left font-semibold px-3 py-2 border-b border-brand-border">Community</th>
@@ -79,13 +84,23 @@ export function VoterList({
           <tbody>
             {rows.map((v) => (
               <tr key={v.id} className="border-b border-brand-border/40 last:border-b-0 hover:bg-black/30">
-                <td className="px-3 py-2 text-brand-textActive font-semibold whitespace-nowrap">{v.surname}</td>
+                <td className="px-3 py-2 text-brand-textActive font-semibold whitespace-nowrap">
+                  {v.surname}
+                  {v.serialNo && (
+                    <span className="block text-[10px] font-mono font-normal text-brand-textMuted/70 leading-tight">
+                      {v.serialNo}
+                    </span>
+                  )}
+                </td>
                 <td className="px-3 py-2 text-brand-textActive whitespace-nowrap">{v.firstName}</td>
                 <td className="px-3 py-2 whitespace-nowrap">
                   <GenderBadge gender={v.gender} />
                 </td>
                 <td className="px-3 py-2 text-brand-textMuted tabular-nums whitespace-nowrap">
                   {ageFromDob(v.dateOfBirth)}
+                </td>
+                <td className="px-3 py-2 text-brand-textMuted tabular-nums whitespace-nowrap">
+                  {yearOf(v.registrationDate)}
                 </td>
                 {showWard && (
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -146,7 +161,7 @@ export function VoterList({
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={showWard && showStation ? 8 : showWard || showStation ? 7 : 6} className="px-3 py-8 text-center text-brand-textMuted italic">
+                <td colSpan={showWard && showStation ? 9 : showWard || showStation ? 8 : 7} className="px-3 py-8 text-center text-brand-textMuted italic">
                   No voters match these filters.
                 </td>
               </tr>
@@ -192,6 +207,15 @@ function ageFromDob(dob: string | Date | null): string {
   if (m < 0 || (m === 0 && now.getDate() < d.getDate())) age--;
   if (age < 0 || age > 120) return '—';
   return String(age);
+}
+
+/** Registration year only. The full date adds width without adding meaning —
+ *  what matters on the doorstep is whether they were on the roll in 2013/2017. */
+function yearOf(d: string | Date | null | undefined): string {
+  if (!d) return '—';
+  const dt = typeof d === 'string' ? new Date(d) : d;
+  if (Number.isNaN(dt.getTime())) return '—';
+  return String(dt.getFullYear());
 }
 
 function maskPhone(phone: string): string {
