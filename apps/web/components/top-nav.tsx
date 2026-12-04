@@ -204,6 +204,7 @@ export function TopNav({ user, wards, villages = [] }: Props) {
   // then organised by ward.
   const stationLinks: SubLink[] = [
     { href: '/polling-stations', label: '🗳️ All polling centres' },
+    { href: '/polling-stations/strength', label: '💪 Strength & manpower' },
     ...wards.map((w) => ({ href: `/wards/${w.id}?tab=stations`, label: w.name })),
   ];
 
