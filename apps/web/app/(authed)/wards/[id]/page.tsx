@@ -318,7 +318,11 @@ export default async function WardDetail({ params, searchParams }: PageProps) {
           </div>
         </div>
         <p className="text-sm text-brand-textMuted">
-          {(ward.registeredVoters ?? 0).toLocaleString()} registered voters · {stations.length} polling stations · {sites.length} sites · {leaders.length} leaders
+          {/* Counted from the register we actually hold, not wards.registered_voters.
+              That column held round seed estimates (Kongowea 34,120 against a real
+              26,038), so the header contradicted the ward's own voter list directly
+              underneath it. One number, from one source. */}
+          {totalVoters.toLocaleString()} voters · {stations.length} polling stations · {sites.length} sites · {leaders.length} leaders
         </p>
       </header>
 
